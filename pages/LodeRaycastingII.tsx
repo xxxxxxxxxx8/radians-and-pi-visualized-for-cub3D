@@ -1,5 +1,6 @@
 import React from 'react';
 import LessonEnding from '../components/LessonEnding';
+import Source from '../components/Source';
 import ASCIIDiagram from '../components/ASCIIDiagram';
 import Tex from '../components/Math';
 import FloorCastingViz from '../components/FloorCastingViz';
@@ -13,6 +14,7 @@ export default function LodeRaycastingII() {
           Walls are easy with vertical stripes. Floors/ceilings are different: they are drawn as <strong>scanlines</strong>
           where each pixel corresponds to a point on the floor plane.
         </p>
+        <Source href="https://lodev.org/cgtutor/raycasting2.html" />
       </header>
 
       <section className="space-y-4">

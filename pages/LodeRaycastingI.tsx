@@ -1,5 +1,6 @@
 import React from 'react';
 import LessonEnding from '../components/LessonEnding';
+import Source from '../components/Source';
 import ASCIIDiagram from '../components/ASCIIDiagram';
 import Tex from '../components/Math';
 import BigPictureRayViz from '../components/BigPictureRayViz';
@@ -13,6 +14,7 @@ export default function LodeRaycastingI() {
           This page re-explains the classic raycasting pipeline (like Wolfenstein-style engines) in a cub3D-friendly way.
           It’s intentionally step-by-step and visualization-first.
         </p>
+        <Source href="https://lodev.org/cgtutor/raycasting.html" />
       </header>
 
       <section className="space-y-4">

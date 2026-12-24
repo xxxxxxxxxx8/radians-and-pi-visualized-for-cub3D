@@ -1,5 +1,6 @@
 import React from 'react';
 import LessonEnding from '../components/LessonEnding';
+import Source from '../components/Source';
 import ASCIIDiagram from '../components/ASCIIDiagram';
 import Tex from '../components/Math';
 import SpriteCastingViz from '../components/SpriteCastingViz';
@@ -13,6 +14,7 @@ export default function LodeRaycastingIII() {
           Sprites are billboards in a raycaster: they always face the camera. The trick is projecting them into screen space
           and hiding them behind walls using the 1D ZBuffer (per column).
         </p>
+        <Source href="https://lodev.org/cgtutor/raycasting3.html" />
       </header>
 
       <section className="space-y-4">
