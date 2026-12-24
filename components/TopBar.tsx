@@ -44,8 +44,19 @@ export default function TopBar({ activePage, pages, onNavigate }: TopBarProps) {
 
   return (
     <div className="sticky top-0 z-20 bg-[#020617]/90 backdrop-blur border-b border-slate-800">
-      <div className="max-w-6xl mx-auto px-8 md:px-12 py-4 flex items-center justify-between gap-6">
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+      <div className="max-w-6xl mx-auto px-5 md:px-12 py-4 flex items-center justify-between gap-3 md:gap-6">
+        <select
+          aria-label="Lesson"
+          value={activePage.id}
+          onChange={(e) => onNavigate(e.target.value as PageId)}
+          className="md:hidden w-1/2 px-3 py-2 rounded-xl border border-slate-800 bg-slate-950 text-sm text-slate-200"
+        >
+          {pages.map((p) => (
+            <option key={p.id} value={p.id}>{p.number ? `${p.number}. ${p.shortTitle}` : p.shortTitle}</option>
+          ))}
+        </select>
+
+        <div className="hidden md:flex items-center gap-2 text-xs text-slate-500">
           <span className="text-slate-400 font-semibold">cub3D Guide</span>
           <ChevronRight size={14} className="opacity-60" />
           <span>{activePage.group}</span>
@@ -53,7 +64,7 @@ export default function TopBar({ activePage, pages, onNavigate }: TopBarProps) {
           <span className="text-slate-200 font-semibold">{activePage.shortTitle}</span>
         </div>
 
-        <div className="relative w-[420px] max-w-full">
+        <div className="relative w-1/2 md:w-[420px] max-w-full">
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-200">
             <Search size={16} className="text-slate-500" />
             <input
@@ -80,10 +91,10 @@ export default function TopBar({ activePage, pages, onNavigate }: TopBarProps) {
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              placeholder="Search lessons (Ctrl+K)"
+              placeholder="Search lessons"
               className="w-full bg-transparent outline-none text-sm placeholder:text-slate-600"
             />
-            <span className="text-[10px] text-slate-600 border border-slate-800 rounded px-2 py-0.5">Ctrl K</span>
+            <span className="hidden md:inline whitespace-nowrap text-[10px] text-slate-600 border border-slate-800 rounded px-2 py-0.5">Ctrl K</span>
           </div>
 
           {showDropdown && (
