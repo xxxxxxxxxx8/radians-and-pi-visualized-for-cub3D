@@ -1,36 +1,40 @@
-# cub3D Masterclass — The Graphics Guide
+# Raycasting, explained
 
-A documentation-style learning site for 42 students to understand **cub3D raycasting**.
+An interactive guide to the maths behind [cub3D](https://github.com/xxxxxxxxxx8/cub3d): how a flat map turns into rooms you can walk through.
 
-## What you get
+![The playground. On the left a map from above with one red ray, on the right the room it draws.](docs/playground.png)
 
-- Left sidebar navigation + top breadcrumbs + search (Ctrl+K)
-- 11 lessons with ASCII diagrams + formulas + “MUST remember” + common mistakes + mini-quiz
-- Interactive tools:
-  - **Raycasting Playground**: top-down + 3D canvases, WASD/rotate, live ray variables, selectable ray, DDA step animation, FOV slider
-  - **Map Validator**: highlights invalid chars/open maps/multiple players and prints cub3D-like errors
+**[Open the guide](https://radians-and-pi-visualized-for-cub3.vercel.app/)**, or go straight to the [playground](https://radians-and-pi-visualized-for-cub3.vercel.app/#playground).
 
-## Run locally
+## What is in it
 
-**Prerequisites**: Node.js (LTS recommended)
+- **Sixteen short lessons**, from reading the map file to drawing floors and sprites. Each one ends with what to remember, the usual mistakes and a few questions for yourself.
+- **[A playground](https://radians-and-pi-visualized-for-cub3.vercel.app/#playground).** Walk around, pick a ray and follow it across the grid step by step, with every variable next to it.
+- **[A map checker](https://radians-and-pi-visualized-for-cub3.vercel.app/#map-validator).** Paste a map and see what a cub3D parser should complain about.
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org/) 20 or newer.
 
 ```sh
-cd /goinfre/0xC1ph3rX/cub3d-masterclass_-the-graphics-guide
+git clone https://github.com/xxxxxxxxxx8/radians-and-pi-visualized-for-cub3D.git
+cd radians-and-pi-visualized-for-cub3D
 npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
+Then open <http://localhost:3000>.
 
-## Site structure
+| Where | What |
+| --- | --- |
+| `pages` | One file for each lesson and tool |
+| `components` | The drawings and small simulations inside the lessons |
+| `utils/engine.ts` | The raycaster behind the playground |
+| `utils/mapValidation.ts` | The rules of the map checker |
+| `site/siteMap.tsx` | The list of lessons |
 
-- `components/` UI + visualizers (ASCII, UnitCircle, DDAVisualizer, MemoryVisualizer, MovementSim)
-- `pages/` Lessons + tools
-- `utils/engine.ts` Raycasting + DDA debug info used by the Playground
-- `utils/mapValidation.ts` cub3D-style map validation
+## Good reading
 
-## Notes for cub3D defense
-
-- Always explain raycasting as **1D vertical slices** computed from **2D grid DDA**.
-- Use **perpWallDist** (not raw distance) to avoid fish-eye.
-- Use the MLX image buffer (bpp/line_length) and present the frame once.
+- [Lode's raycasting tutorial](https://lodev.org/cgtutor/raycasting.html), which lessons 13 to 15 follow
+- [Permadi's raycasting tutorial](https://permadi.com/1996/05/ray-casting-tutorial-table-of-contents/), a second way to explain the same thing
+- [Game Engine Black Book: Wolfenstein 3D](https://fabiensanglard.net/gebbwolf3d/), how the game that started it all did it
