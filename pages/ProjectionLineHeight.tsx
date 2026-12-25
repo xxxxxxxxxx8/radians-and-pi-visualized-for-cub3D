@@ -38,7 +38,7 @@ Screen (y): screenH
       <LessonEnding
         mustRemember={[
           'Projection uses perpWallDist, not raw distance.',
-          'drawStart/drawEnd clamp to [0, screenH-1].',
+          'Clamp drawStart and drawEnd to [0, screenH], and draw while y < drawEnd.',
           'Ceiling/floor are just fills above/below the slice.',
         ]}
         commonMistakes={[

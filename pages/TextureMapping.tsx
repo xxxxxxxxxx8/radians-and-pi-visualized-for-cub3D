@@ -26,14 +26,15 @@ posX + perpWallDist\cdot rayDirX & side=1
         <ASCIIDiagram
           caption="wallX is the fractional hit position along the wall."
           content={`
-Wall tile (1x1)
+Wall tile (1x1), seen from the front
 
-|<----- wallX ----->|
-+-------------------+
-|                   |
-|   hit point   *   |
-|                   |
-+-------------------+
+|<-- wallX --->|
++--------------+----+
+|              |    |
+|              *    |   * = hit point
+|              |    |
++--------------+----+
+0             0.7   1
 
 texX chooses which texture column to sample.
 `}
@@ -42,13 +43,16 @@ texX chooses which texture column to sample.
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-2">
           <div className="text-xs font-black tracking-widest uppercase text-slate-500">Flipping (common cub3D detail)</div>
           <p className="text-slate-300 leading-relaxed">
-            Depending on which wall side you hit and the ray direction sign, you may flip:
+            On two of the four sides wallX runs from right to left as you look at the wall, and the picture would be mirrored. Flip it there:
           </p>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 font-mono text-sm text-slate-200">
-            if (side == 0 && rayDirX &gt; 0) texX = texW - texX - 1;
+            if (side == 0 && rayDirX &lt; 0) texX = texW - texX - 1;
             <br />
-            if (side == 1 && rayDirY &lt; 0) texX = texW - texX - 1;
+            if (side == 1 && rayDirY &gt; 0) texX = texW - texX - 1;
           </div>
+          <p className="text-slate-400 text-sm leading-relaxed">
+            This holds for a map read as map[y][x], with y growing downward. Lode’s tutorial has the opposite signs, because there x counts the rows.
+          </p>
         </div>
       </section>
 

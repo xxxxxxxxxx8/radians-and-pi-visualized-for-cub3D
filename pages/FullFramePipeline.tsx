@@ -16,12 +16,11 @@ export default function FullFramePipeline() {
 
       <section className="space-y-4">
         <ASCIIDiagram
-          caption="The whole loop (what your project is really graded on)."
+          caption="One frame. MiniLibX calls it again and again: mlx_loop_hook(mlx, render_frame, game)."
           content={`
-while (running)
+int render_frame(t_game *game)
 {
-  handle_input();
-  update_player();
+  update_player(game);   // with the keys that are down
 
   for (x = 0; x < screenW; x++) {
     build_ray(x);
@@ -31,6 +30,7 @@ while (running)
   }
 
   mlx_put_image_to_window(...);
+  return (0);
 }
 `}
         />
@@ -38,13 +38,13 @@ while (running)
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
           <div className="text-xs font-black tracking-widest uppercase text-slate-500">Time budget intuition</div>
           <p className="text-slate-300 leading-relaxed">
-            If you draw <Math>{String.raw`W`}</Math> columns and each ray takes ~<Math>{String.raw`S`}</Math> DDA steps,
-            your frame cost is roughly:
+            If you draw <Math>{String.raw`W`}</Math> columns of <Math>{String.raw`H`}</Math> pixels and each ray takes
+            about <Math>{String.raw`S`}</Math> DDA steps, a frame costs roughly:
           </p>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-            <Math block>{String.raw`\text{work} \approx W \cdot S`}</Math>
+            <Math block>{String.raw`\text{work} \approx W \cdot S + W \cdot H`}</Math>
           </div>
-          <p className="text-slate-500 text-sm">This is why open maps (infinite DDA) are catastrophic.</p>
+          <p className="text-slate-500 text-sm">S is a handful, H is hundreds. So most of the time goes into writing pixels, not into casting rays.</p>
         </div>
       </section>
 
@@ -52,7 +52,7 @@ while (running)
         mustRemember={[
           'Frame order matters: input → update → render → present.',
           'You cast and draw one column at a time.',
-          'Performance is roughly columns × average DDA steps.',
+          'Casting costs columns × DDA steps, drawing costs columns × rows. Drawing is the larger part.',
         ]}
         commonMistakes={[
           'Updating player after rendering (input feels delayed).',

@@ -51,9 +51,8 @@ export default function FloorCastingViz() {
   const p = useMemo(() => y - Math.floor(screenH / 2), [y]);
   const posZ = useMemo(() => 0.5 * screenH, []);
   const rowDistance = useMemo(() => {
-    // Avoid division by zero at horizon.
-    const denom = p === 0 ? 1e-6 : p;
-    return posZ / denom;
+    // Rows above the horizon show the ceiling, just as far away as the floor. At the horizon itself p is 0.
+    return posZ / Math.max(Math.abs(p), 1e-6);
   }, [p, posZ]);
 
   const rayDir0 = useMemo(() => ({ x: dir.x - plane.x, y: dir.y - plane.y }), [dir.x, dir.y, plane.x, plane.y]);
@@ -249,7 +248,7 @@ export default function FloorCastingViz() {
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3">
           <canvas ref={canvasRef} className="w-full h-auto" />
           <div className="mt-2 text-xs text-slate-500">
-            Cyan line is the chosen scanline. Horizon is the midline (division by ~0).
+            Cyan line is the chosen scanline. The horizon is the midline, where p is 0.
           </div>
         </div>
         <div className="space-y-4">
@@ -267,7 +266,7 @@ export default function FloorCastingViz() {
               <div className="text-slate-200">{p}</div>
 
               <div className="text-slate-400">rowDistance</div>
-              <div className="text-emerald-300">{rowDistance.toFixed(3)}</div>
+              <div className="text-emerald-300">{p === 0 ? 'infinite' : rowDistance.toFixed(3)}</div>
 
               <div className="text-slate-400">rayDir0</div>
               <div className="text-slate-200">[{rayDir0.x.toFixed(3)}, {rayDir0.y.toFixed(3)}]</div>

@@ -7,7 +7,7 @@ export default function LodePerformance() {
   return (
     <div className="space-y-10 animate-in fade-in duration-500 max-w-4xl">
       <header className="space-y-3">
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">Lode Performance Notes (practical cub3D)</h1>
+        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">Performance notes (practical cub3D)</h1>
         <p className="text-lg text-slate-400 leading-relaxed">
           cub3D performance is mostly about doing the same math fewer times, touching memory linearly, and avoiding expensive
           operations in the inner loops.
@@ -52,21 +52,21 @@ export default function LodePerformance() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">3) Use perpendicular wall distance</h2>
         <p className="text-slate-400 leading-relaxed">
-          Fish-eye correction is not just about visuals; it also stabilizes texture sampling (less wobble) because
-          the projected line heights are consistent.
+          The right distance is also the cheap one. DDA already has it: <code className="text-slate-200">sideDist - deltaDist</code> is one subtraction.
+          The straight distance to the hit point needs a square root, and a cosine on top to get rid of the fish-eye.
         </p>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">4) Memory writes: write contiguous pixels</h2>
         <p className="text-slate-400 leading-relaxed">
-          In MLX you usually write into an image buffer (RGBA) and then blit.
+          In MLX you write 32-bit colors (0xTTRRGGBB) into an image buffer and then put the whole image into the window.
           Cache likes linear writes. Prefer iterating <code className="text-slate-200">y</code> for a fixed <code className="text-slate-200">x</code> only if your buffer is column-major.
           If your buffer is row-major (most common), a row loop writes linearly.
         </p>
 
         <ASCIIDiagram
-          caption="Row-major buffer (typical): index = y*stride + x*bpp."
+          caption="Row-major buffer (typical): offset = y * line_len + x * (bpp / 8)."
           content={`
 // row-major
 for y in 0..h-1:
@@ -74,7 +74,7 @@ for y in 0..h-1:
     putPixel(x,y)
 
 // a vertical stripe is strided writes (slower):
-for y in drawStart..drawEnd:
+for y in [drawStart..drawEnd):
   putPixel(x,y)
 `}
         />

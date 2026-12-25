@@ -87,12 +87,12 @@ export default function BigPicture() {
         <ASCIIDiagram
           caption="dir and camera plane (perpendicular)."
           content={`
-              plane (FOV)
-        left <----+----> right
-                 |
-                 |  dir (look)
-                 v
-                (player)
+          camera plane
+     left <-----+-----> right
+                ^
+                |  dir (look)
+                |
+                P  (player)
 `}
         />
 

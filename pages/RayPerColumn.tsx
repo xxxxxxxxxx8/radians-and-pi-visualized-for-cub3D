@@ -40,7 +40,7 @@ rayDir(right)  = dir + plane
           'The camera plane controls the spread of rays (FOV).',
         ]}
         commonMistakes={[
-          'Using integer division for x/w (cameraX becomes 0 for most columns).',
+          'Using integer division for x/w. It is 0 for every column, so cameraX is always -1.',
           'Forgetting the “2*” in cameraX mapping.',
           'Casting rays from grid cell centers instead of real player position.',
         ]}

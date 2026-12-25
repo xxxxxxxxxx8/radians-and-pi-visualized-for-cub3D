@@ -17,7 +17,7 @@ export default function BuildSheet() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">0) Minimum data model (your structs)</h2>
         <p className="text-slate-400 leading-relaxed">
-          Before coding algorithms, lock the structs. This prevents 90% of refactors during defense.
+          Before coding algorithms, lock the structs. Every later step fills in one part of them.
         </p>
 
         <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 font-mono text-sm text-slate-200 overflow-auto">
@@ -62,6 +62,7 @@ typedef struct s_ray {
 
   double wall_x;   // texture coordinate [0..1)
   int tex_x;
+  int tex_y;
 } t_ray;
 
 typedef struct s_game {
@@ -92,9 +93,9 @@ NO ./path.xpm
 SO ./path.xpm
 F  220,100,0
 
-111111
-1N0  1   <- spaces are part of map
-111111
+1111111
+1N01  1   <- spaces are part of map
+1111111
 
 [PHASE A] parse identifiers until first line that "looks like map"
 [PHASE B] from there -> store all remaining lines (including spaces)
@@ -116,7 +117,7 @@ F  220,100,0
         <h2 className="text-2xl font-bold text-white">2) Initialize direction + camera plane</h2>
         <p className="text-slate-400 leading-relaxed">
           Player orientation sets <code className="text-slate-200">dir</code>. The camera plane is perpendicular to dir.
-          Plane length controls FOV (0.66 is the classic ~66° for Wolf3D-style).
+          Plane length controls FOV (0.66, the value from Lode’s tutorial, gives about 67°).
         </p>
 
         <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 space-y-3">
@@ -247,7 +248,7 @@ ray.draw_start = -ray.line_h / 2 + h / 2;
 ray.draw_end   =  ray.line_h / 2 + h / 2;
 
 if (ray.draw_start < 0) ray.draw_start = 0;
-if (ray.draw_end >= h) ray.draw_end = h - 1;`}</pre>
+if (ray.draw_end > h) ray.draw_end = h;   // the first row below the wall`}</pre>
         </div>
       </section>
 
@@ -265,13 +266,13 @@ ray.wall_x -= floor(ray.wall_x);
 
 ray.tex_x = (int)(ray.wall_x * (double)tex.w);
 
-// flip depending on side + ray direction
-if (ray.side_hit == 0 && ray.dir.x > 0) ray.tex_x = tex.w - ray.tex_x - 1;
-if (ray.side_hit == 1 && ray.dir.y < 0) ray.tex_x = tex.w - ray.tex_x - 1;`}</pre>
+// on these two sides wall_x runs from right to left, so flip
+if (ray.side_hit == 0 && ray.dir.x < 0) ray.tex_x = tex.w - ray.tex_x - 1;
+if (ray.side_hit == 1 && ray.dir.y > 0) ray.tex_x = tex.w - ray.tex_x - 1;`}</pre>
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 font-mono text-sm text-slate-200 overflow-auto">
-          <pre>{`// for each y in [draw_start..draw_end]
+          <pre>{`// for (y = draw_start; y < draw_end; y++), or tex_y runs past the last row
 // use an integer "d" trick to avoid floats, or do double scale
 int d = y * 256 - h * 128 + ray.line_h * 128;
 ray.tex_y = ((d * tex.h) / ray.line_h) / 256;`}</pre>
@@ -300,8 +301,8 @@ ray.tex_y = ((d * tex.h) / ray.line_h) / 256;`}</pre>
           content={`
 for x in [0..w):
   draw y: [0 .. drawStart)       -> ceiling color
-  draw y: [drawStart..drawEnd]   -> wall texture
-  draw y: (drawEnd .. h)         -> floor color
+  draw y: [drawStart .. drawEnd) -> wall texture
+  draw y: [drawEnd .. h)         -> floor color
 `}
         />
       </section>

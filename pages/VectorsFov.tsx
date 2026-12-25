@@ -24,6 +24,10 @@ export default function VectorsFov() {
           <Tex>{String.raw`\vec{dir} = (\cos\theta,\ \sin\theta)`}</Tex>
         </p>
         <UnitCircle angle={angle} setAngle={setAngle} />
+        <p className="text-slate-400 leading-relaxed">
+          The circle is drawn as in maths, with y pointing up. In a map y grows downward, row by row. The formulas stay the same,
+          but there a growing angle turns you to the right.
+        </p>
       </section>
 
       <section className="space-y-4">
@@ -39,12 +43,15 @@ export default function VectorsFov() {
         <ASCIIDiagram
           caption="dir points forward. plane points sideways and spans your FOV."
           content={`
-             plane (sideways)
-          <------------------>
-                 |
-                 |
-                 |
-                 P -----> dir (forward)
+  dir - plane          dir + plane
+      <---------+--------->      plane (sideways)
+       \\        ^        /
+        \\       |       /
+         \\      |      /
+          \\     | dir /
+           \\    |    /
+            \\   |   /
+                P
 `}
         />
       </section>
@@ -65,7 +72,7 @@ export default function VectorsFov() {
             <Tex block>{String.raw`\text{planeLen} = \tan\left(\frac{\text{FOV}}{2}\right)`}</Tex>
           </div>
           <p className="text-slate-500 text-sm leading-relaxed">
-            Example: <code className="text-slate-200">planeLen = 0.66</code> gives roughly <Tex>{String.raw`\text{FOV}\approx 2\arctan(0.66)`}</Tex> ≈ 66°.
+            Example: <code className="text-slate-200">planeLen = 0.66</code> gives roughly <Tex>{String.raw`\text{FOV}\approx 2\arctan(0.66)`}</Tex> ≈ 67°. It is the value from Lode’s tutorial, and on a 4:3 screen it makes the wall tiles square.
           </p>
         </div>
       </section>
@@ -74,7 +81,7 @@ export default function VectorsFov() {
         mustRemember={[
           'dir comes from (cosθ, sinθ).',
           'plane is perpendicular to dir and scales your FOV.',
-          'planeLen ≈ tan(FOV/2) when dir is normalized.',
+          'planeLen = tan(FOV/2) when dir has length 1.',
         ]}
         commonMistakes={[
           'Forgetting plane must rotate with the player.',

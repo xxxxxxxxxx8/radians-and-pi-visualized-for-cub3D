@@ -74,7 +74,7 @@ transformY = invDet\,(-plane_y\,\Delta_x + plane_x\,\Delta_y)`}
             <Tex block>{String.raw`\text{draw stripe }x\text{ if } transformY > 0 \text{ and } transformY < zBuffer[x]`}</Tex>
           </div>
           <p className="text-slate-500 text-sm">
-            This works because walls are already drawn from closest to farthest per column, and ZBuffer stores the wall depth.
+            One depth per column is enough: a ray stops at the first wall, all walls are equally tall, and so nothing behind it can show above it.
           </p>
         </div>
 
@@ -128,7 +128,8 @@ texY = \left\lfloor \frac{(y - drawStartY)\cdot texH}{spriteH} \right\rfloor`}
             </Tex>
           </div>
           <p className="text-slate-500 text-sm">
-            Then <code className="text-slate-200">color = spriteTex[texY][texX]</code>; if it’s “transparent”, don’t draw.
+            Use the top of the sprite before clamping, <code className="text-slate-200">h/2 - spriteH/2</code>, for <code className="text-slate-200">drawStartY</code> here,
+            or the picture slides when you come close. Then <code className="text-slate-200">color = spriteTex[texY][texX]</code>; if it’s “transparent”, don’t draw.
           </p>
         </div>
       </section>

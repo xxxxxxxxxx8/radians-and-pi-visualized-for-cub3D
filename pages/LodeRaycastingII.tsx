@@ -31,7 +31,8 @@ export default function LodeRaycastingII() {
           </div>
           <p className="text-slate-500 text-sm">
             Typical choice: <code className="text-slate-200">posZ = 0.5*h</code> (camera height in screen-space). The key is:
-            as you go farther from the horizon, <code className="text-slate-200">rowDistance</code> gets smaller.
+            as you go farther from the horizon, <code className="text-slate-200">rowDistance</code> gets smaller. For a ceiling row
+            use <code className="text-slate-200">|p|</code>, since a distance is never negative. The horizon itself is infinitely far away.
           </p>
         </div>
       </section>
@@ -122,8 +123,8 @@ ty = \left\lfloor texH\cdot(floorY - cellY)\right\rfloor`}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">5) The visualization (pick a scanline)</h2>
         <p className="text-slate-400 leading-relaxed">
-          Use the slider to choose a scanline. Watch how the left/right world points move and how the interpolation direction
-          changes as you move away from the horizon.
+          Use the slider to choose a scanline. The left and right world points come closer to you as you move away from the horizon,
+          and the line between them gets shorter. It always stays parallel to the camera plane.
         </p>
         <FloorCastingViz />
       </section>

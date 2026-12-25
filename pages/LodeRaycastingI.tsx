@@ -53,19 +53,18 @@ export default function LodeRaycastingI() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">2) Why “constant step” ray marching is wrong</h2>
         <p className="text-slate-400 leading-relaxed">
-          If you advance a ray by a fixed small distance and check “am I in a wall?”, you can skip over thin walls.
+          If you advance a ray by a fixed small distance and check “am I in a wall?”, you can jump over the corner of a wall.
           The correct approach is to step from grid boundary to grid boundary (DDA), so you never miss a wall.
         </p>
 
         <ASCIIDiagram
           caption="Fixed steps can miss; grid-boundary steps cannot."
           content={`
-Fixed step checks:   o  o  o  o  o
-Ray:               --------->
-Wall tile:              [####]
+Fixed steps:      o------o------o------o--->
+Wall corner:                ##               between two checks, never seen
 
-Grid-boundary checks:
-Check each gridline crossing => always detects entering a wall tile
+Grid boundaries:  o----|----|##
+                            every line crossing is a check, so the wall is found
 `}
         />
 
@@ -124,7 +123,7 @@ while hit == 0:
             <Tex block>{String.raw`FOV = 2\cdot\arctan\left(\frac{\lVert plane \rVert}{\lVert dir \rVert}\right)`}</Tex>
           </div>
           <p className="text-slate-500 text-sm">
-            Common default: <code className="text-slate-200">|dir|=1</code>, <code className="text-slate-200">|plane|≈0.66</code>.
+            Common default: <code className="text-slate-200">|dir|=1</code>, <code className="text-slate-200">|plane|≈0.66</code>, which is about 67°.
           </p>
         </div>
       </section>
@@ -167,7 +166,7 @@ wallX \leftarrow wallX - \lfloor wallX \rfloor`}
         <ASCIIDiagram
           caption="Textured wall stripe = constant texX, varying texY." 
           content={`
-for y in [drawStart..drawEnd]:
+for y in [drawStart..drawEnd):
   texY = scaled from y inside the stripe
   color = texture[texY][texX]
   putPixel(x, y, color)
