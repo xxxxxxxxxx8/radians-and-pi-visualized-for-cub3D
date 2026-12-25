@@ -1,6 +1,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MoveButtons from '../components/MoveButtons';
 import { castRay, castRayDetailed, WORLD_MAP, type RayDebugResult } from '../utils/engine';
+import { useMoves } from '../utils/useMoves';
 
 type Player = { x: number; y: number; dir: number };
 
@@ -14,7 +16,7 @@ const Playground: React.FC = () => {
   const canvas2D = useRef<HTMLCanvasElement>(null);
   const canvas3D = useRef<HTMLCanvasElement>(null);
 
-  const keysRef = useRef<Set<string>>(new Set());
+  const held = useMoves();
   const playerRef = useRef<Player>({ x: 3.5, y: 3.5, dir: 0 });
 
   const planeLenRef = useRef(0.66);
@@ -51,21 +53,6 @@ const Playground: React.FC = () => {
   }, [ddaStep]);
 
   useEffect(() => {
-    const handleDown = (e: KeyboardEvent) => {
-      keysRef.current.add(e.code);
-    };
-    const handleUp = (e: KeyboardEvent) => {
-      keysRef.current.delete(e.code);
-    };
-    window.addEventListener('keydown', handleDown);
-    window.addEventListener('keyup', handleUp);
-    return () => {
-      window.removeEventListener('keydown', handleDown);
-      window.removeEventListener('keyup', handleUp);
-    };
-  }, []);
-
-  useEffect(() => {
     const ctx2 = canvas2D.current?.getContext('2d');
     const ctx3 = canvas3D.current?.getContext('2d');
     const c2 = canvas2D.current;
@@ -79,40 +66,26 @@ const Playground: React.FC = () => {
     let raf = 0;
     let lastHudUpdate = 0;
     let lastDdaTick = 0;
+    let lastFrame = performance.now();
 
     const loop = (t: number) => {
-      const keys = keysRef.current;
+      const moves = held.current;
       const p = playerRef.current;
 
       // --- INPUT / UPDATE (cub3D-like) ---
-      const moveSpeed = 0.05;
-      const rotSpeed = 0.03;
-
-      const rotateLeft = keys.has('ArrowLeft') || keys.has('KeyA');
-      const rotateRight = keys.has('ArrowRight') || keys.has('KeyD');
-
-      if (rotateLeft) p.dir -= rotSpeed;
-      if (rotateRight) p.dir += rotSpeed;
+      // Per second, not per frame, or a fast screen would make a fast player.
+      const dt = Math.min((t - lastFrame) / 1000, 0.05);
+      const turn = Number(moves.has('right')) - Number(moves.has('left'));
+      const walk = Number(moves.has('forward')) - Number(moves.has('back'));
+      lastFrame = t;
+      p.dir += turn * 1.8 * dt;
 
       const dirX = Math.cos(p.dir);
       const dirY = Math.sin(p.dir);
-
-      if (keys.has('KeyW')) {
-        const nx = p.x + dirX * moveSpeed;
-        const ny = p.y + dirY * moveSpeed;
-        if (WORLD_MAP[Math.floor(ny)]?.[Math.floor(nx)] === 0) {
-          p.x = nx;
-          p.y = ny;
-        }
-      }
-      if (keys.has('KeyS')) {
-        const nx = p.x - dirX * moveSpeed;
-        const ny = p.y - dirY * moveSpeed;
-        if (WORLD_MAP[Math.floor(ny)]?.[Math.floor(nx)] === 0) {
-          p.x = nx;
-          p.y = ny;
-        }
-      }
+      const nx = p.x + dirX * walk * 3 * dt;
+      const ny = p.y + dirY * walk * 3 * dt;
+      if (WORLD_MAP[Math.floor(p.y)]?.[Math.floor(nx)] === 0) p.x = nx;
+      if (WORLD_MAP[Math.floor(ny)]?.[Math.floor(p.x)] === 0) p.y = ny;
 
       // --- RENDER (2D) ---
       ctx2.clearRect(0, 0, c2.width, c2.height);
@@ -237,6 +210,11 @@ const Playground: React.FC = () => {
     setDdaStep(0);
   }, [selectedColumn]);
 
+  const pickRay = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    setSelectedColumn(clamp(Math.floor(((e.clientX - box.left) / box.width) * 320), 0, 319));
+  };
+
   const steps = selectedRay?.steps ?? [];
   const maxSteps = steps.length;
 
@@ -245,10 +223,10 @@ const Playground: React.FC = () => {
       <header className="space-y-2">
         <h1 className="text-3xl font-black text-white">Raycasting Playground</h1>
         <p className="text-slate-400 max-w-4xl leading-relaxed">
-          Controls: <kbd className="px-1 bg-slate-800 rounded">W</kbd>/<kbd className="px-1 bg-slate-800 rounded">S</kbd> move,
-          <kbd className="px-1 bg-slate-800 rounded">A</kbd>/<kbd className="px-1 bg-slate-800 rounded">D</kbd> or
-          <kbd className="px-1 bg-slate-800 rounded">←</kbd>/<kbd className="px-1 bg-slate-800 rounded">→</kbd> rotate.
-          Click the 3D view to select a ray column.
+          Hold the buttons to walk around, or use <kbd className="px-1 bg-slate-800 rounded">W</kbd> and{' '}
+          <kbd className="px-1 bg-slate-800 rounded">S</kbd> to walk, <kbd className="px-1 bg-slate-800 rounded">A</kbd> and{' '}
+          <kbd className="px-1 bg-slate-800 rounded">D</kbd> or the arrow keys to turn.
+          Every column of the 3D view is one ray. Pick one in the picture or with the slider below it, and follow it through the map.
         </p>
       </header>
 
@@ -264,22 +242,30 @@ const Playground: React.FC = () => {
             </div>
             <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-500 uppercase">3D View (click to pick a ray)</span>
+                <span className="text-xs font-bold text-slate-500 uppercase">3D View</span>
                 <span className="text-xs text-rose-300 font-mono">x={selectedColumn}</span>
               </div>
               <canvas
                 ref={canvas3D}
                 width={320}
                 height={220}
-                onClick={(e) => {
-                  const rect = (e.target as HTMLCanvasElement).getBoundingClientRect();
-                  const x = Math.floor(((e.clientX - rect.left) / rect.width) * 320);
-                  setSelectedColumn(clamp(x, 0, 319));
-                }}
-                className="w-full h-auto bg-slate-950 rounded border border-slate-800 cursor-crosshair"
+                onClick={pickRay}
+                onPointerMove={(e) => e.buttons && pickRay(e)}
+                className="w-full h-auto bg-slate-950 rounded border border-slate-800 cursor-crosshair touch-pan-y"
+              />
+              <input
+                type="range"
+                aria-label="Column of the selected ray"
+                min={0}
+                max={319}
+                value={selectedColumn}
+                onChange={(e) => setSelectedColumn(Number(e.target.value))}
+                className="w-full mt-2"
               />
             </div>
           </div>
+
+          <MoveButtons held={held} />
 
           <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 grid md:grid-cols-3 gap-4 text-xs font-mono">
             <div>

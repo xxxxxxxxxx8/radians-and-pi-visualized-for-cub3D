@@ -1,76 +1,70 @@
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 
 interface UnitCircleProps {
   angle: number;
   setAngle: (val: number) => void;
 }
 
+const SIZE = 300;
+const RADIUS = 110;
+const CENTER = SIZE / 2;
+
 const UnitCircle: React.FC<UnitCircleProps> = ({ angle, setAngle }) => {
-  const size = 300;
-  const radius = 100;
-  const center = size / 2;
+  const drawing = useRef<HTMLDivElement>(null);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const x = CENTER + cos * RADIUS;
+  const y = CENTER - sin * RADIUS; // SVG counts y downward
 
-  const x = center + Math.cos(angle) * radius;
-  const y = center - Math.sin(angle) * radius; // Inverted Y for screen coords
-
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (e.buttons !== 1) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const dx = e.clientX - rect.left - center;
-    const dy = e.clientY - rect.top - center;
-    let newAngle = Math.atan2(-dy, dx);
-    if (newAngle < 0) newAngle += Math.PI * 2;
-    setAngle(newAngle);
-  };
-
-  const arcPath = () => {
-    const endX = center + Math.cos(angle) * radius;
-    const endY = center - Math.sin(angle) * radius;
-    const largeArcFlag = angle > Math.PI ? 1 : 0;
-    return `M ${center + radius} ${center} A ${radius} ${radius} 0 ${largeArcFlag} 0 ${endX} ${endY}`;
+  const grab = (e: React.PointerEvent) => drawing.current?.setPointerCapture(e.pointerId);
+  const follow = (e: React.MouseEvent) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const turn = Math.atan2(box.top + box.height / 2 - e.clientY, e.clientX - box.left - box.width / 2);
+    setAngle(turn < 0 ? turn + Math.PI * 2 : turn);
   };
 
   return (
     <div className="flex flex-col items-center bg-slate-900/50 p-6 rounded-2xl border border-slate-700">
-      <h3 className="text-xl font-bold mb-4 text-emerald-400">1. The Unit Circle</h3>
-      <div className="relative cursor-crosshair">
-        <svg width={size} height={size} onMouseMove={handleMouseMove} onMouseDown={handleMouseMove}>
-          {/* Grid lines */}
-          <line x1={0} y1={center} x2={size} y2={center} stroke="#334155" strokeWidth="1" />
-          <line x1={center} y1={0} x2={center} y2={size} stroke="#334155" strokeWidth="1" />
-          
-          {/* Base Circle */}
-          <circle cx={center} cy={center} r={radius} fill="none" stroke="#1e293b" strokeWidth="2" strokeDasharray="4 4" />
-          
-          {/* Arc Length (θ) */}
-          <path d={arcPath()} fill="none" stroke="#10b981" strokeWidth="4" className="transition-all duration-75" />
-          
-          {/* Radius Line */}
-          <line x1={center} y1={center} x2={x} y2={y} stroke="#f8fafc" strokeWidth="2" />
-          
-          {/* Projection Lines */}
-          <line x1={x} y1={y} x2={x} y2={center} stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 3" /> {/* Sin projection */}
-          <line x1={x} y1={y} x2={center} y2={y} stroke="#3b82f6" strokeWidth="2" strokeDasharray="3 3" /> {/* Cos projection */}
-
-          {/* Point */}
-          <circle cx={x} cy={y} r={6} fill="#f8fafc" />
-          
-          {/* Labels */}
-          <text x={center + radius + 10} y={center - 5} fill="#475569" className="text-xs">r = 1</text>
+      <h3 className="text-xl font-bold mb-2 text-emerald-400">The unit circle</h3>
+      <div
+        ref={drawing}
+        className="relative w-full max-w-[300px] cursor-crosshair"
+        onPointerDown={(e) => e.pointerType === 'mouse' && grab(e)}
+        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && follow(e)}
+        onClick={follow}
+      >
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full h-auto" aria-hidden="true">
+          <line x1={0} y1={CENTER} x2={SIZE} y2={CENTER} stroke="#334155" />
+          <line x1={CENTER} y1={0} x2={CENTER} y2={SIZE} stroke="#334155" />
+          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
+          <path d={`M ${CENTER + RADIUS} ${CENTER} A ${RADIUS} ${RADIUS} 0 ${angle > Math.PI ? 1 : 0} 0 ${x} ${y}`} fill="none" stroke="#10b981" strokeWidth="4" />
+          <line x1={x} y1={y} x2={x} y2={CENTER} stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 3" />
+          <line x1={x} y1={y} x2={CENTER} y2={y} stroke="#3b82f6" strokeWidth="2" strokeDasharray="3 3" />
+          <line x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="#f8fafc" strokeWidth="2" />
+          <circle cx={x} cy={y} r={8} fill="#f8fafc" />
+          <text x={SIZE - 4} y={CENTER - 6} textAnchor="end" fontSize="12" fill="#94a3b8">r = 1</text>
         </svg>
+        {/* Room for a finger to take the point. Everywhere else a finger scrolls the page. */}
+        <div
+          className="absolute w-16 h-16 -translate-x-1/2 -translate-y-1/2 touch-none"
+          style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
+          onPointerDown={grab}
+        />
+      </div>
 
-        {/* Dynamic HUD */}
-        <div className="absolute top-0 right-0 p-2 bg-slate-950/80 rounded border border-slate-800 text-xs mono">
-          <div className="text-emerald-400">θ: {angle.toFixed(3)} rad</div>
-          <div className="text-slate-400">Arc: {angle.toFixed(3)} units</div>
-          <div className="text-blue-400">Cos(θ): {Math.cos(angle).toFixed(3)}</div>
-          <div className="text-rose-400">Sin(θ): {Math.sin(angle).toFixed(3)}</div>
-        </div>
+      <label className="w-full max-w-[300px] mt-2 text-sm text-slate-400">
+        Angle
+        <input type="range" min={0} max={6.28} step={0.01} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full" />
+      </label>
+      <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm font-mono">
+        <span className="text-emerald-400">θ: {angle.toFixed(3)} rad</span>
+        <span className="text-slate-400">arc: {angle.toFixed(3)}</span>
+        <span className="text-blue-400">cos(θ): {cos.toFixed(3)}</span>
+        <span className="text-rose-400">sin(θ): {sin.toFixed(3)}</span>
       </div>
-      <div className="mt-4 text-sm text-slate-400 max-w-xs text-center">
-        On a circle with radius 1, the <strong>angle θ</strong> is exactly equal to the <strong>arc distance</strong> traveled.
-      </div>
+      <p className="mt-4 text-sm text-slate-400 max-w-xs text-center">
+        On a circle with radius 1, the <strong>angle θ</strong> in radians is exactly as long as the <strong>arc</strong> you walked along the edge.
+      </p>
     </div>
   );
 };

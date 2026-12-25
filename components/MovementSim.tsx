@@ -1,130 +1,102 @@
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PlayerState } from '../types';
+import { useMoves } from '../utils/useMoves';
+import MoveButtons from './MoveButtons';
+
+const MAP = [
+  '111111111111111',
+  '100000000000001',
+  '100000000111001',
+  '100000000100001',
+  '100110000100001',
+  '100110000000001',
+  '100000000000001',
+  '100000000000001',
+  '111111111111111',
+];
+const WALK = 4; // cells per second
+const TURN = 2.5; // radians per second
+
+const isWall = (x: number, y: number) => MAP[Math.floor(y)]?.[Math.floor(x)] !== '0';
 
 const MovementSim: React.FC = () => {
-  const [player, setPlayer] = useState<PlayerState>({
-    pos: { x: 100, y: 100 },
-    angle: 0,
-  });
-  const [keys, setKeys] = useState<Set<string>>(new Set());
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const held = useMoves();
+  const [player, setPlayer] = useState<PlayerState>({ pos: { x: 6.5, y: 2.5 }, angle: 0.4 });
 
   useEffect(() => {
-    const handleDown = (e: KeyboardEvent) => setKeys(prev => new Set(prev).add(e.code));
-    const handleUp = (e: KeyboardEvent) => setKeys(prev => {
-      const next = new Set(prev);
-      next.delete(e.code);
-      return next;
-    });
-    window.addEventListener('keydown', handleDown);
-    window.addEventListener('keyup', handleUp);
-    return () => {
-      window.removeEventListener('keydown', handleDown);
-      window.removeEventListener('keyup', handleUp);
-    };
-  }, []);
-
-  useEffect(() => {
-    const step = () => {
-      const speed = 2.0;
-      const rotSpeed = 0.05;
-      let nextPos = { ...player.pos };
-      let nextAngle = player.angle;
-
-      if (keys.has('KeyW')) {
-        nextPos.x += Math.cos(nextAngle) * speed;
-        nextPos.y += Math.sin(nextAngle) * speed;
+    let last = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      const moves = held.current;
+      last = now;
+      if (moves.size) {
+        setPlayer(({ pos, angle }) => {
+          const turn = Number(moves.has('right')) - Number(moves.has('left'));
+          const walk = Number(moves.has('forward')) - Number(moves.has('back'));
+          const next = angle + turn * TURN * dt;
+          const x = pos.x + Math.cos(next) * walk * WALK * dt;
+          const y = pos.y + Math.sin(next) * walk * WALK * dt;
+          const stayX = isWall(x, pos.y);
+          return { pos: { x: stayX ? pos.x : x, y: isWall(stayX ? pos.x : x, y) ? pos.y : y }, angle: next };
+        });
       }
-      if (keys.has('KeyS')) {
-        nextPos.x -= Math.cos(nextAngle) * speed;
-        nextPos.y -= Math.sin(nextAngle) * speed;
-      }
-      if (keys.has('KeyA')) nextAngle -= rotSpeed;
-      if (keys.has('KeyD')) nextAngle += rotSpeed;
-
-      setPlayer({ pos: nextPos, angle: nextAngle });
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     };
-    const id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
-  }, [keys, player]);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [held]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Draw grid
-    ctx.clearRect(0, 0, 300, 200);
-    ctx.strokeStyle = '#1e293b';
-    for (let i = 0; i < 300; i += 20) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 200); ctx.stroke();
-    }
-    for (let i = 0; i < 200; i += 20) {
-      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(300, i); ctx.stroke();
-    }
-
-    // Draw Player
-    ctx.save();
-    ctx.translate(player.pos.x, player.pos.y);
-    ctx.rotate(player.angle);
-    
-    // Body
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Direction arrow
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(15, 0);
-    ctx.stroke();
-    ctx.restore();
-  }, [player]);
+  const { pos, angle } = player;
 
   return (
     <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-700 flex flex-col md:flex-row gap-6">
-      <div className="flex-1">
-        <h3 className="text-xl font-bold mb-4 text-yellow-400">2. Movement & Projection</h3>
-        <canvas 
-          ref={canvasRef} 
-          width={300} 
-          height={200} 
-          className="bg-slate-950 rounded-lg border border-slate-800 w-full h-[200px]"
-        />
-        <div className="mt-4 flex gap-4 text-xs mono">
+      <div className="flex-1 min-w-0 space-y-4">
+        <h3 className="text-xl font-bold text-yellow-400">Walk around</h3>
+        <svg viewBox={`0 0 ${MAP[0].length} ${MAP.length}`} className="w-full h-auto bg-slate-950 rounded-lg" role="img" aria-label="A small map from above with the player in it">
+          {MAP.map((row, y) =>
+            [...row].map((cell, x) => (
+              <rect key={`${x},${y}`} x={x} y={y} width={1} height={1} fill={cell === '1' ? '#334155' : 'none'} stroke="#1e293b" strokeWidth={0.04} />
+            ))
+          )}
+          <g transform={`translate(${pos.x} ${pos.y}) rotate(${(angle * 180) / Math.PI})`}>
+            <line x1={0} y1={0} x2={1} y2={0} stroke="#f8fafc" strokeWidth={0.12} />
+            <circle r={0.32} fill="#facc15" />
+          </g>
+        </svg>
+        <MoveButtons held={held} />
+        <div className="flex gap-4 text-xs font-mono">
           <div className="bg-slate-800 p-2 rounded flex-1">
-            <span className="text-slate-500">POS X:</span> {player.pos.x.toFixed(1)}<br/>
-            <span className="text-slate-500">POS Y:</span> {player.pos.y.toFixed(1)}
+            <span className="text-slate-400">x:</span> {pos.x.toFixed(2)}<br />
+            <span className="text-slate-400">y:</span> {pos.y.toFixed(2)}
           </div>
           <div className="bg-slate-800 p-2 rounded flex-1">
-            <span className="text-slate-500">ANGLE:</span> {player.angle.toFixed(2)}<br/>
-            <span className="text-slate-500">DIR:</span> [{Math.cos(player.angle).toFixed(2)}, {Math.sin(player.angle).toFixed(2)}]
+            <span className="text-slate-400">θ:</span> {angle.toFixed(2)}<br />
+            <span className="text-slate-400">dir:</span> [{Math.cos(angle).toFixed(2)}, {Math.sin(angle).toFixed(2)}]
           </div>
         </div>
       </div>
 
-      <div className="flex-1 space-y-4">
-        <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 text-sm mono">
-          <p className="text-slate-400 mb-2">// Movement logic</p>
+      <div className="flex-1 min-w-0 space-y-4">
+        <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 text-sm font-mono">
+          <p className="text-slate-400 mb-2">// walking, dt is the time since the last frame</p>
           <div className="text-emerald-400">
-            x += cos(θ) * speed;<br/>
-            y += sin(θ) * speed;
+            x += cos(θ) * speed * dt;<br />
+            y += sin(θ) * speed * dt;
           </div>
-          <p className="text-slate-400 mt-4 mb-2">// Rotation logic</p>
+          <p className="text-slate-400 mt-4 mb-2">// turning</p>
           <div className="text-emerald-400">
-            θ += 0.05; <span className="text-slate-600 text-[10px]">// ~2.8 degrees</span>
+            θ += turn * dt;
           </div>
         </div>
         <p className="text-sm text-slate-400 leading-relaxed">
-          Use <kbd className="px-1 bg-slate-700 rounded text-slate-100">WASD</kbd> to move.
-          Notice how <strong>Cos</strong> gives us horizontal speed and <strong>Sin</strong> gives us vertical speed. 
-          Together they form the <span className="text-fuchsia-400 font-bold">Direction Vector</span>.
+          Hold the buttons, or use <kbd className="px-1 bg-slate-700 rounded text-slate-100">W</kbd> and{' '}
+          <kbd className="px-1 bg-slate-700 rounded text-slate-100">S</kbd> to walk, <kbd className="px-1 bg-slate-700 rounded text-slate-100">A</kbd> and{' '}
+          <kbd className="px-1 bg-slate-700 rounded text-slate-100">D</kbd> to turn. The <strong>cosine</strong> is the part of each step along x,
+          the <strong>sine</strong> the part along y. Together they form the <span className="text-fuchsia-400 font-bold">direction vector</span>.
+        </p>
+        <p className="text-sm text-slate-400 leading-relaxed">
+          x and y are checked against the walls one after the other. That is why you slide along a wall instead of sticking to it.
         </p>
       </div>
     </div>
