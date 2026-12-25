@@ -64,7 +64,7 @@ export function validateCubMap(text: string): ValidatedMap {
     for (let x = 0; x < width; x++) {
       const ch = grid[y][x];
       if (!ALLOWED.has(ch)) {
-        issues.push({ kind: 'invalid-char', message: `Invalid character '${ch}' at (${y},${x})`, x, y });
+        issues.push({ kind: 'invalid-char', message: `Invalid character '${ch}' at map[${y}][${x}]`, x, y });
       }
       if (PLAYER_CHARS.has(ch)) playerCount++;
     }
@@ -93,7 +93,7 @@ export function validateCubMap(text: string): ValidatedMap {
       if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
         issues.push({
           kind: 'open-boundary',
-          message: `Open map: walkable tile on boundary at (${y},${x})`,
+          message: `Open map: walkable tile on boundary at map[${y}][${x}]`,
           x,
           y,
         });
@@ -107,7 +107,7 @@ export function validateCubMap(text: string): ValidatedMap {
         if (n == null) {
           issues.push({
             kind: 'touches-void',
-            message: `Open map: walkable tile touches out-of-bounds at (${y},${x})`,
+            message: `Open map: walkable tile touches out-of-bounds at map[${y}][${x}]`,
             x,
             y,
           });
@@ -116,7 +116,7 @@ export function validateCubMap(text: string): ValidatedMap {
         if (n === ' ') {
           issues.push({
             kind: 'touches-void',
-            message: `Open map: walkable tile touches void ' ' at (${y},${x})`,
+            message: `Open map: walkable tile touches void ' ' at map[${y}][${x}]`,
             x,
             y,
           });

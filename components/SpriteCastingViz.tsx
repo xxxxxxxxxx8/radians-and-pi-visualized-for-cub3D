@@ -83,7 +83,7 @@ export default function SpriteCastingViz() {
           <label className="text-xs text-slate-400 flex items-center gap-2">
             FOV
             <input type="range" min={0.2} max={1.0} step={0.01} value={planeLen} onChange={e => setPlaneLen(parseFloat(e.target.value))} className="w-40" />
-            <span className="font-mono text-slate-200 w-12 text-right">{planeLen.toFixed(2)}</span>
+            <span className="font-mono text-slate-200 w-12 text-right">{Math.round((2 * Math.atan(planeLen) * 180) / Math.PI)}°</span>
           </label>
           <label className="text-xs text-slate-400 flex items-center gap-2">
             Sprite

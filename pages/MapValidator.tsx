@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { validateCubMap } from '../utils/mapValidation';
 
 const MapValidator: React.FC = () => {
@@ -35,7 +35,7 @@ const MapValidator: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <header className="space-y-2">
-        <h2 className="text-3xl font-black text-white">Map Validator Tool</h2>
+        <h1 className="text-3xl font-black text-white">Map Validator</h1>
         <p className="text-slate-400 max-w-3xl leading-relaxed">
           Paste a cub3D map (only the map part). This validator checks allowed chars, exactly one player,
           and the classic “closed map” rule where walkable tiles can’t touch void spaces.
@@ -44,8 +44,10 @@ const MapValidator: React.FC = () => {
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase">Input Map (.cub format)</label>
-          <textarea 
+          <label htmlFor="map" className="text-xs font-bold text-slate-500 uppercase">Input Map (.cub format)</label>
+          <textarea
+            id="map"
+            spellCheck={false}
             className="w-full h-64 bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-sm text-emerald-400 focus:border-emerald-500 outline-none transition-all"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -63,21 +65,12 @@ const MapValidator: React.FC = () => {
             <h4 className="text-xs font-bold text-slate-500 uppercase mb-4">Validation Results</h4>
             {!hasErrors ? (
               <div className="flex items-center gap-3 text-emerald-400 text-sm font-semibold">
-                <CheckCircle2 size={20} /> Map is theoretically closed and valid!
+                <CheckCircle2 size={20} /> This map is closed and valid.
               </div>
             ) : (
-              <div className="space-y-2">
-                <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs text-rose-300 whitespace-pre-wrap">
-                  {'Error\n'}
-                  {validation.issues.map((e) => e.message).join('\n')}
-                </div>
-
-                {validation.issues.map((err, i) => (
-                  <div key={i} className="flex items-start gap-2 text-rose-400 text-xs pt-1">
-                    <AlertCircle size={14} className="shrink-0 mt-0.5" />
-                    {err.message}
-                  </div>
-                ))}
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs leading-relaxed text-rose-300 whitespace-pre-wrap">
+                {'Error\n'}
+                {validation.issues.map((e) => e.message).join('\n')}
               </div>
             )}
           </div>
@@ -103,7 +96,7 @@ const MapValidator: React.FC = () => {
                     }
 
                     return (
-                      <span key={x} className={`inline-block w-[1ch] ${cls}`} title={`${y},${x}`}>{visible}</span>
+                      <span key={x} className={`inline-block w-[1ch] ${cls}`} title={`map[${y}][${x}]`}>{visible}</span>
                     );
                   })}
                 </div>

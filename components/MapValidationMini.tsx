@@ -77,7 +77,7 @@ export default function MapValidationMini() {
               row.map((ch, x) => {
                 const isIssue = issueCells.has(`${x},${y}`);
                 return (
-                  <div key={`${x}-${y}`} className={cellClass(ch, isIssue)} title={`(${y},${x}) '${ch === ' ' ? 'space' : ch}'`}>
+                  <div key={`${x}-${y}`} className={cellClass(ch, isIssue)} title={`map[${y}][${x}] '${ch === ' ' ? 'space' : ch}'`}>
                     {ch === ' ' ? '·' : ch}
                   </div>
                 );

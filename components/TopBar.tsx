@@ -57,7 +57,7 @@ export default function TopBar({ activePage, pages, onNavigate }: TopBarProps) {
         </select>
 
         <div className="hidden md:flex items-center gap-2 text-xs text-slate-500">
-          <span className="text-slate-400 font-semibold">cub3D Guide</span>
+          <span className="text-slate-400 font-semibold">Raycasting explained</span>
           <ChevronRight size={14} className="opacity-60" />
           <span>{activePage.group}</span>
           <ChevronRight size={14} className="opacity-60" />

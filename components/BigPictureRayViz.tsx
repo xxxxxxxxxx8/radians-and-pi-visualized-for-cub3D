@@ -200,7 +200,7 @@ export default function BigPictureRayViz() {
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(36, 12);
+    ctx.moveTo(36, 28);
     ctx.lineTo(36, h - 24);
     ctx.lineTo(w - 12, h - 24);
     ctx.stroke();
@@ -213,7 +213,7 @@ export default function BigPictureRayViz() {
     const x0 = 36;
     const y0 = h - 24;
     const x1 = w - 12;
-    const y1 = 12;
+    const y1 = 28;
 
     const toX = (i: number) => x0 + (i / (rays - 1)) * (x1 - x0);
     const toY = (lh: number) => y0 - (clamp(lh, 0, maxH) / maxH) * (y0 - y1);
@@ -247,19 +247,14 @@ export default function BigPictureRayViz() {
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(sx, 12);
+    ctx.moveTo(sx, y1);
     ctx.lineTo(sx, h - 24);
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
     ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
-    ctx.fillText('lineHeight', 6, 20);
+    ctx.fillText('lineHeight', 6, 16);
     ctx.fillText('ray index', w - 90, h - 8);
-
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.9)';
-    ctx.fillText('perpWallDist (correct)', 44, 18);
-    ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
-    ctx.fillText('euclidean (fish-eye)', 44, 34);
   }, [samples, sel.i]);
 
   return (
@@ -268,7 +263,7 @@ export default function BigPictureRayViz() {
         <div className="space-y-1">
           <div className="text-xs font-black tracking-widest uppercase text-slate-500">Raycasting, visualized</div>
           <div className="text-slate-300">
-            Left: rays on the grid. Right: how distance becomes slice height (fish-eye vs corrected).
+            The rays on the grid, and how their distance becomes the height of a slice.
           </div>
         </div>
 
@@ -284,7 +279,7 @@ export default function BigPictureRayViz() {
               onChange={e => setPlaneLen(parseFloat(e.target.value))}
               className="w-40"
             />
-            <span className="font-mono text-slate-200 w-12 text-right">{planeLen.toFixed(2)}</span>
+            <span className="font-mono text-slate-200 w-12 text-right">{Math.round((2 * Math.atan(planeLen) * 180) / Math.PI)}°</span>
           </label>
 
           <label className="text-xs text-slate-400 flex items-center gap-2">
@@ -328,7 +323,10 @@ export default function BigPictureRayViz() {
         <div className="space-y-4">
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3">
             <canvas ref={plotRef} className="w-full h-auto" />
-            <div className="mt-2 text-xs text-slate-500">Green stays “flat”; red curves → fish-eye.</div>
+            <div className="mt-2 text-xs text-slate-500">
+              <span className="text-emerald-400">Green</span> uses perpWallDist, <span className="text-rose-400">red</span> the straight distance.
+              Along a flat wall green stays flat and red bends. That is the fish-eye.
+            </div>
           </div>
 
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
@@ -347,7 +345,7 @@ export default function BigPictureRayViz() {
               <div className="text-slate-200">[{sel.sideDistX0.toFixed(3)}, {sel.sideDistY0.toFixed(3)}]</div>
 
               <div className="text-slate-400">hit cell</div>
-              <div className="text-slate-200">[{sel.mapY}, {sel.mapX}] side={sel.side}</div>
+              <div className="text-slate-200">map[{sel.mapY}][{sel.mapX}], side {sel.side}</div>
 
               <div className="text-slate-400">perpWallDist</div>
               <div className="text-emerald-300">{sel.perp.toFixed(3)}</div>
