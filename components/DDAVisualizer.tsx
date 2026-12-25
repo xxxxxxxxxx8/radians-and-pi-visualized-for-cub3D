@@ -1,131 +1,126 @@
+import React, { useState } from 'react';
+import { DEMO_DIR, DEMO_MAP, DEMO_RAY, DEMO_START, DEMO_STEPS } from '../utils/demoRay';
 
-import React, { useState, useEffect } from 'react';
+const TILE = 64;
+const COLUMNS = DEMO_MAP[0].length;
+const ROWS = DEMO_MAP.length;
+const BLUE = '#60a5fa';
+const ROSE = '#fb7185';
+
+const at = (distance: number) => ({
+  x: (DEMO_START.x + DEMO_DIR.x * distance) * TILE,
+  y: (DEMO_START.y + DEMO_DIR.y * distance) * TILE,
+});
 
 const DDAVisualizer: React.FC = () => {
   const [step, setStep] = useState(0);
-  const gridSize = 40;
-  const width = 320;
-  const height = 240;
-
-  // Static Ray Config for Demo
-  const start = { x: 1.2, y: 1.8 };
-  const dir = { x: 0.8, y: -0.6 };
-  
-  // Math for DDA steps
-  const deltaDistX = Math.abs(1 / dir.x);
-  const deltaDistY = Math.abs(1 / dir.y);
-  
-  const mapX = Math.floor(start.x);
-  const mapY = Math.floor(start.y);
-  
-  const stepX = dir.x < 0 ? -1 : 1;
-  const stepY = dir.y < 0 ? -1 : 1;
-  
-  const initialSideDistX = dir.x < 0 ? (start.x - mapX) * deltaDistX : (mapX + 1.0 - start.x) * deltaDistX;
-  const initialSideDistY = dir.y < 0 ? (start.y - mapY) * deltaDistY : (mapY + 1.0 - start.y) * deltaDistY;
-
-  // Simulated steps
-  const stepsData = [
-    { mapX, mapY, sideX: initialSideDistX, sideY: initialSideDistY, hit: false },
-    { mapX: mapX + 1, mapY: mapY, sideX: initialSideDistX + deltaDistX, sideY: initialSideDistY, hit: false },
-    { mapX: mapX + 2, mapY: mapY, sideX: initialSideDistX + 2 * deltaDistX, sideY: initialSideDistY, hit: false },
-    { mapX: mapX + 2, mapY: mapY - 1, sideX: initialSideDistX + 2 * deltaDistX, sideY: initialSideDistY + deltaDistY, hit: true },
-  ];
-
-  const currentData = stepsData[step];
+  const last = DEMO_STEPS.length - 1;
+  const { mapX, mapY, sideDistX, sideDistY } = DEMO_STEPS[step];
+  const crossings = DEMO_STEPS.slice(1, step + 1).map((s) => ({
+    took: s.took,
+    distance: s.took === 'x' ? s.sideDistX - DEMO_RAY.deltaDistX : s.sideDistY - DEMO_RAY.deltaDistY,
+  }));
+  const reached = at(crossings[crossings.length - 1]?.distance ?? 0);
+  const hit = at(DEMO_RAY.perpWallDist);
+  const next = sideDistX < sideDistY ? 'x' : 'y';
 
   return (
     <div className="grid lg:grid-cols-2 gap-8">
-      <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 relative overflow-hidden">
-        <svg width={width} height={height} className="mx-auto overflow-visible">
-          {/* Grid */}
-          {Array.from({ length: 9 }).map((_, i) => (
-            <React.Fragment key={i}>
-              <line x1={i * gridSize} y1={0} x2={i * gridSize} y2={height} stroke="#1e293b" />
-              <line x1={0} y1={i * gridSize} x2={width} y2={i * gridSize} stroke="#1e293b" />
-            </React.Fragment>
+      <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4">
+        <svg viewBox={`-16 -16 ${COLUMNS * TILE + 18} ${ROWS * TILE + 18}`} className="w-full h-auto" role="img" aria-label={`Step ${step} of ${last}: the ray is in cell ${mapX}, ${mapY}`}>
+          {DEMO_MAP.map((row, y) =>
+            row.map((wall, x) => {
+              const visited = DEMO_STEPS.slice(0, step + 1).some((s) => s.mapX === x && s.mapY === y);
+              return (
+                <rect
+                  key={`${x},${y}`}
+                  x={x * TILE}
+                  y={y * TILE}
+                  width={TILE}
+                  height={TILE}
+                  fill={wall ? '#f43f5e' : '#10b981'}
+                  fillOpacity={wall ? (visited ? 0.6 : 0.25) : visited ? 0.2 : 0}
+                  stroke="#334155"
+                />
+              );
+            })
+          )}
+          {Array.from({ length: COLUMNS }, (_, x) => (
+            <text key={`x${x}`} x={(x + 0.5) * TILE} y={-5} textAnchor="middle" fontSize="11" fill="#94a3b8">{x}</text>
           ))}
-          
-          {/* The Wall at (3, 0) */}
-          <rect x={3 * gridSize} y={0 * gridSize} width={gridSize} height={gridSize} fill="#f43f5e" fillOpacity="0.4" stroke="#f43f5e" />
-
-          {/* DDA Steps */}
-          {stepsData.slice(0, step + 1).map((s, i) => (
-             <rect 
-              key={i} 
-              x={s.mapX * gridSize} 
-              y={s.mapY * gridSize} 
-              width={gridSize} 
-              height={gridSize} 
-              fill={s.hit ? "#f43f5e" : "#10b981"} 
-              fillOpacity="0.2" 
-              className="animate-pulse"
-            />
+          {Array.from({ length: ROWS }, (_, y) => (
+            <text key={`y${y}`} x={-9} y={(y + 0.5) * TILE + 4} textAnchor="middle" fontSize="11" fill="#94a3b8">{y}</text>
           ))}
 
-          {/* The Ray */}
-          <line 
-            x1={start.x * gridSize} 
-            y1={start.y * gridSize} 
-            x2={(start.x + dir.x * 2.5) * gridSize} 
-            y2={(start.y + dir.y * 2.5) * gridSize} 
-            stroke="#f8fafc" 
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
-
-          {/* Player Start */}
-          <circle cx={start.x * gridSize} cy={start.y * gridSize} r={5} fill="#10b981" />
+          <line x1={DEMO_START.x * TILE} y1={DEMO_START.y * TILE} x2={hit.x} y2={hit.y} stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 4" />
+          <line x1={DEMO_START.x * TILE} y1={DEMO_START.y * TILE} x2={reached.x} y2={reached.y} stroke="#f8fafc" strokeWidth="2" />
+          {crossings.map(({ took, distance }) => {
+            const { x, y } = at(distance);
+            return <circle key={distance} cx={x} cy={y} r={5} fill={took === 'x' ? BLUE : ROSE} />;
+          })}
+          <circle cx={DEMO_START.x * TILE} cy={DEMO_START.y * TILE} r={6} fill="#10b981" />
         </svg>
 
-        <div className="absolute bottom-4 left-4 flex gap-2">
-          <button 
-            onClick={() => setStep(Math.max(0, step - 1))}
-            className="px-3 py-1 bg-slate-800 rounded-lg hover:bg-slate-700 text-xs font-bold"
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setStep(step - 1)}
+            disabled={step === 0}
+            className="px-4 py-2 bg-slate-800 rounded-lg hover:bg-slate-700 text-sm font-bold disabled:opacity-40"
           >
-            PREV
+            Back
           </button>
-          <button 
-            onClick={() => setStep(Math.min(stepsData.length - 1, step + 1))}
-            className="px-3 py-1 bg-emerald-500 text-slate-950 rounded-lg hover:bg-emerald-400 text-xs font-bold"
+          <button
+            onClick={() => setStep(step + 1)}
+            disabled={step === last}
+            className="px-4 py-2 bg-emerald-500 text-slate-950 rounded-lg hover:bg-emerald-400 text-sm font-bold disabled:opacity-40"
           >
-            NEXT STEP
+            Next step
           </button>
+          <span className="ml-auto text-sm text-slate-400">Step {step} of {last}</span>
         </div>
       </div>
 
       <div className="space-y-4">
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h4 className="text-white font-bold mb-4 uppercase text-xs tracking-widest text-emerald-400">Step Data</h4>
+          <h4 className="font-bold mb-4 uppercase text-xs tracking-widest text-emerald-400">Step data</h4>
           <div className="space-y-2 font-mono text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-500">mapX:</span>
-              <span>{currentData.mapX}</span>
+              <span className="text-slate-400">mapX, mapY:</span>
+              <span>{mapX}, {mapY}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">mapY:</span>
-              <span>{currentData.mapY}</span>
+              <span className="text-slate-400">sideDistX:</span>
+              <span className="text-blue-400">{sideDistX.toFixed(3)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">sideDistX:</span>
-              <span className="text-blue-400">{currentData.sideX.toFixed(3)}</span>
+              <span className="text-slate-400">sideDistY:</span>
+              <span className="text-rose-400">{sideDistY.toFixed(3)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">sideDistY:</span>
-              <span className="text-rose-400">{currentData.sideY.toFixed(3)}</span>
+              <span className="text-slate-400">deltaDistX, deltaDistY:</span>
+              <span>{DEMO_RAY.deltaDistX.toFixed(3)}, {DEMO_RAY.deltaDistY.toFixed(3)}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400 leading-relaxed">
-          <p>
-            <strong>The Algorithm:</strong><br/>
-            If <span className="text-blue-400">sideDistX</span> &lt; <span className="text-rose-400">sideDistY</span>, 
-            jump one unit on X and increment <code>sideDistX</code> by <code>deltaDistX</code>.
-          </p>
-          <p className="mt-2">
-            Otherwise, jump one unit on Y. This guarantees we always check the <strong>closest next intersection</strong>.
-          </p>
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-300 leading-relaxed min-h-[9rem]" aria-live="polite">
+          {step === last ? (
+            <p>
+              Cell ({mapX}, {mapY}) is a wall, so the ray stops. The last step was on X, so <code>perpWallDist</code> is{' '}
+              <code>sideDistX - deltaDistX</code> = {DEMO_RAY.perpWallDist.toFixed(3)}. The loop had already added one step too many.
+            </p>
+          ) : next === 'x' ? (
+            <p>
+              <span className="text-blue-400">sideDistX</span> is smaller, so a vertical line comes first. Next, <code>mapX</code> changes by one and{' '}
+              <code>sideDistX</code> grows by <code>deltaDistX</code>.
+            </p>
+          ) : (
+            <p>
+              <span className="text-rose-400">sideDistY</span> is smaller, so a horizontal line comes first. Next, <code>mapY</code> changes by one and{' '}
+              <code>sideDistY</code> grows by <code>deltaDistY</code>.
+            </p>
+          )}
+          <p className="mt-2 text-slate-400">Always taking the nearer line means that no cell on the way is skipped.</p>
         </div>
       </div>
     </div>

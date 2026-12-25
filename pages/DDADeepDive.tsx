@@ -3,6 +3,7 @@ import ASCIIDiagram from '../components/ASCIIDiagram';
 import LessonEnding from '../components/LessonEnding';
 import Math from '../components/Math';
 import DDAVisualizer from '../components/DDAVisualizer';
+import { DEMO_STEPS } from '../utils/demoRay';
 
 export default function DDADeepDive() {
   return (
@@ -44,11 +45,11 @@ Each step:
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">A step table (the thing you should debug with)</h2>
         <p className="text-slate-400 leading-relaxed">
-          When DDA “feels wrong”, print a step table. If your map loops forever, your step table will show it.
+          When DDA “feels wrong”, print a step table. If a ray never stops, the table shows where it went.
         </p>
 
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 overflow-x-auto">
-          <table className="w-full text-sm font-mono">
+          <table className="w-full text-xs sm:text-sm font-mono [&_th]:pr-1 [&_td]:pr-1">
             <thead className="text-slate-500">
               <tr>
                 <th className="text-left py-2">step</th>
@@ -60,20 +61,20 @@ Each step:
               </tr>
             </thead>
             <tbody className="text-slate-200">
-              {[0, 1, 2, 3].map((i) => (
+              {DEMO_STEPS.map((s, i) => (
                 <tr key={i} className="border-t border-slate-800">
                   <td className="py-2">{i}</td>
-                  <td className="py-2">…</td>
-                  <td className="py-2">…</td>
-                  <td className="py-2 text-blue-300">…</td>
-                  <td className="py-2 text-rose-300">…</td>
-                  <td className="py-2">…</td>
+                  <td className="py-2">{s.mapX}</td>
+                  <td className="py-2">{s.mapY}</td>
+                  <td className="py-2 text-blue-300">{s.sideDistX.toFixed(3)}</td>
+                  <td className="py-2 text-rose-300">{s.sideDistY.toFixed(3)}</td>
+                  <td className="py-2">{s.took ? (s.took === 'x' ? 0 : 1) : 'start'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="text-xs text-slate-500 mt-3">
-            The values depend on your ray; the structure is what matters.
+            These are the numbers of the ray in the drawing below. It starts at (1.2, 1.8), looks along (0.8, -0.6) and hits a wall in its third step.
           </p>
         </div>
 
