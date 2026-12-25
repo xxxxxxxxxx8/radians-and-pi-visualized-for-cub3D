@@ -30,7 +30,7 @@ const App: React.FC = () => {
     <div className="flex bg-[#020617] min-h-screen text-slate-200">
       <Sidebar activePageId={activePage.id} pages={PAGES} onNavigate={goTo} />
 
-      <main ref={main} className="flex-1 min-w-0 overflow-y-auto h-screen">
+      <main ref={main} className="relative flex-1 min-w-0 overflow-y-auto h-screen">
         <TopBar activePage={activePage} pages={PAGES} onNavigate={goTo} />
         <div className="max-w-6xl mx-auto p-5 md:p-12">
           <Page />

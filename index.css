@@ -20,7 +20,27 @@ body {
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.5rem 0;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+@media (max-width: 40rem) {
+  .katex-display {
+    font-size: 0.85em;
+  }
+}
+
+/* The bars at the side are 8px wide already. */
+::-webkit-scrollbar {
+  height: 8px;
+}
+
+/* Firefox does not know the rules above and draws the bars white. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: #475569 #1e293b;
+    scrollbar-width: thin;
+  }
 }
 
 main .grid > * {

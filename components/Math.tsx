@@ -15,8 +15,7 @@ export default function Math({ children, block }: MathProps) {
     });
   }, [children, block]);
 
-  if (block) {
-    return <div className="katex-display overflow-x-auto overflow-y-hidden" dangerouslySetInnerHTML={{ __html: html }} />;
-  }
-  return <span className="katex" dangerouslySetInnerHTML={{ __html: html }} />;
+  // KaTeX brings its own elements with its own class names. Repeating them here would add their margins twice.
+  const Around = block ? 'div' : 'span';
+  return <Around dangerouslySetInnerHTML={{ __html: html }} />;
 }

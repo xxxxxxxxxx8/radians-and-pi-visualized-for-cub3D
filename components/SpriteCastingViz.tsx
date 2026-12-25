@@ -146,7 +146,7 @@ export default function SpriteCastingViz() {
         <div className="space-y-4">
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
             <div className="text-xs font-black tracking-widest uppercase text-slate-500 mb-3">Math (camera-space transform)</div>
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs">
               <Tex block>
                 {String.raw`invDet = \frac{1}{plane_x\cdot dir_y - dir_x\cdot plane_y}\\
 \begin{aligned}
