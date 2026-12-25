@@ -1,4 +1,10 @@
-/* Global styles kept minimal; Tailwind is loaded via CDN in `index.html`. */
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import 'katex/dist/katex.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   color-scheme: dark;
@@ -10,6 +16,25 @@ html, body {
 
 body {
   margin: 0;
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.mono {
+  @apply font-mono;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
 }
 
 /* KaTeX: keep math readable on dark backgrounds */
