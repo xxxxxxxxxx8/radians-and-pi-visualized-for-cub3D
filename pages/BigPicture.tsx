@@ -103,7 +103,7 @@ export default function BigPicture() {
         <h2 className="text-2xl font-bold text-white">DDA algorithm: “walk the grid”</h2>
         <p className="text-slate-400 leading-relaxed">
           DDA doesn’t move pixel-by-pixel. It jumps from one grid boundary to the next, always taking the nearest next intersection.
-          That’s why we track <code className="text-slate-200">sideDistX</code>/<code className="text-slate-200">sideDistY</code>
+          That’s why we track <code className="text-slate-200">sideDistX</code>/<code className="text-slate-200">sideDistY</code>{' '}
           and add <code className="text-slate-200">deltaDistX</code>/<code className="text-slate-200">deltaDistY</code>.
         </p>
 
@@ -113,7 +113,7 @@ export default function BigPicture() {
             <Tex block>{String.raw`\Delta_x = \left|\frac{1}{rayDir_x}\right|\qquad\Delta_y = \left|\frac{1}{rayDir_y}\right|`}</Tex>
           </div>
           <p className="text-slate-500 text-sm">
-            Intuition: <code className="text-slate-200">\Delta_x</code> is “how much ray length to cross one vertical gridline”.
+            Intuition: <Tex>{String.raw`\Delta_x`}</Tex> is “how much ray length to cross one vertical gridline”.
           </p>
         </div>
 

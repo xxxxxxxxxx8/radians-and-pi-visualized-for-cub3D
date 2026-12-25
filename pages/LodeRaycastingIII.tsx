@@ -20,7 +20,7 @@ export default function LodeRaycastingIII() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">1) Sprite position in camera space</h2>
         <p className="text-slate-400 leading-relaxed">
-          Convert the sprite position from world space into camera space using the inverse of the 2×2 matrix made by
+          Convert the sprite position from world space into camera space using the inverse of the 2×2 matrix made by{' '}
           <code className="text-slate-200">dir</code> and <code className="text-slate-200">plane</code>. This avoids trig and matches the wall pipeline.
         </p>
 
@@ -43,7 +43,7 @@ transformY = invDet\,(-plane_y\,\Delta_x + plane_x\,\Delta_y)`}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">2) Project to screen X, compute draw bounds</h2>
         <p className="text-slate-400 leading-relaxed">
-          After transforming, the sprite behaves like a vertical rectangle in screen space. Its screen X depends on
+          After transforming, the sprite behaves like a vertical rectangle in screen space. Its screen X depends on{' '}
           <code className="text-slate-200">transformX/transformY</code>, and its height scales with <code className="text-slate-200">1/transformY</code>.
         </p>
 

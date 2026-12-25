@@ -29,7 +29,7 @@ export default function LodeRaycastingI() {
           content={`
 [MAP TOP-DOWN]                        [SCREEN]
 
-1111111111                             |\
+1111111111                             |\\
 1000000001                             | \\
 10P----->*1   first wall hit           |  \\
 1000000001                             |   ████  close => tall
@@ -73,11 +73,11 @@ Check each gridline crossing => always detects entering a wall tile
           <div className="text-xs font-black tracking-widest uppercase text-slate-500">DDA setup (deltaDist, step, sideDist)</div>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
             <Tex block>
-              {String.raw`\deltaDistX = \left|\frac{1}{rayDirX}\right|\qquad \deltaDistY = \left|\frac{1}{rayDirY}\right|\\
+              {String.raw`deltaDistX = \left|\frac{1}{rayDirX}\right|\qquad deltaDistY = \left|\frac{1}{rayDirY}\right|\\
 stepX = \begin{cases}-1&rayDirX<0\\+1&rayDirX\ge 0\end{cases}\qquad
 stepY = \begin{cases}-1&rayDirY<0\\+1&rayDirY\ge 0\end{cases}\\
-sideDistX = \begin{cases}(posX-mapX)\,\deltaDistX & stepX=-1\\(mapX+1-posX)\,\deltaDistX & stepX=+1\end{cases}\\
-sideDistY = \begin{cases}(posY-mapY)\,\deltaDistY & stepY=-1\\(mapY+1-posY)\,\deltaDistY & stepY=+1\end{cases}`}
+sideDistX = \begin{cases}(posX-mapX)\,deltaDistX & stepX=-1\\(mapX+1-posX)\,deltaDistX & stepX=+1\end{cases}\\
+sideDistY = \begin{cases}(posY-mapY)\,deltaDistY & stepY=-1\\(mapY+1-posY)\,deltaDistY & stepY=+1\end{cases}`}
             </Tex>
           </div>
           <p className="text-slate-500 text-sm">You then repeatedly advance the smaller of <code className="text-slate-200">sideDistX</code> / <code className="text-slate-200">sideDistY</code> until you enter a wall cell.</p>

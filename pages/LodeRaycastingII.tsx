@@ -11,7 +11,7 @@ export default function LodeRaycastingII() {
       <header className="space-y-3">
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">Lode Raycasting II (floor & ceiling casting)</h1>
         <p className="text-lg text-slate-400 leading-relaxed">
-          Walls are easy with vertical stripes. Floors/ceilings are different: they are drawn as <strong>scanlines</strong>
+          Walls are easy with vertical stripes. Floors/ceilings are different: they are drawn as <strong>scanlines</strong>{' '}
           where each pixel corresponds to a point on the floor plane.
         </p>
         <Source href="https://lodev.org/cgtutor/raycasting2.html" />
@@ -20,7 +20,7 @@ export default function LodeRaycastingII() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">1) Horizon and “p” (distance from center)</h2>
         <p className="text-slate-400 leading-relaxed">
-          Pick a screen row <code className="text-slate-200">y</code>. Relative to the horizon line (center of screen), define
+          Pick a screen row <code className="text-slate-200">y</code>. Relative to the horizon line (center of screen), define{' '}
           <code className="text-slate-200">p = y - h/2</code>. Rows below the horizon have <code className="text-slate-200">p &gt; 0</code> (floor), above have <code className="text-slate-200">p &lt; 0</code> (ceiling).
         </p>
 
@@ -114,7 +114,7 @@ ty = \left\lfloor texH\cdot(floorY - cellY)\right\rfloor`}
         </div>
 
         <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 text-sm text-slate-300 leading-relaxed">
-          Ceiling can be drawn symmetrically: if you draw floor at row <code className="text-slate-200">y</code>, draw ceiling at row <code className="text-slate-200">h - y</code>
+          Ceiling can be drawn symmetrically: if you draw floor at row <code className="text-slate-200">y</code>, draw ceiling at row <code className="text-slate-200">h - y - 1</code>{' '}
           with the corresponding ceiling texture.
         </div>
       </section>

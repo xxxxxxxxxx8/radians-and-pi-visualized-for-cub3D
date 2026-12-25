@@ -20,7 +20,7 @@ export default function VectorsFov() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">Direction vector</h2>
         <p className="text-slate-400 leading-relaxed">
-          When your player angle is $\theta$, your direction vector is just the unit circle:
+          When your player angle is <Tex>{String.raw`\theta`}</Tex>, your direction vector is just the unit circle:{' '}
           <Tex>{String.raw`\vec{dir} = (\cos\theta,\ \sin\theta)`}</Tex>
         </p>
         <UnitCircle angle={angle} setAngle={setAngle} />
@@ -52,8 +52,8 @@ export default function VectorsFov() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-white">How plane length relates to FOV</h2>
         <p className="text-slate-400 leading-relaxed">
-          In the classic LodeV approach, you cast rays using:
-          <Tex>{String.raw`\vec{rayDir} = \vec{dir} + \vec{plane}\cdot cameraX`}</Tex>
+          In the classic LodeV approach, you cast rays using:{' '}
+          <Tex>{String.raw`\vec{rayDir} = \vec{dir} + \vec{plane}\cdot cameraX`}</Tex>{' '}
           where <Tex>{String.raw`cameraX \in [-1,1]`}</Tex>.
         </p>
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
