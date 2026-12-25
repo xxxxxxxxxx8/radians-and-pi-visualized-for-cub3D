@@ -6,6 +6,12 @@ import { PAGES, PAGES_BY_ID, type PageId } from './site/siteMap';
 
 const pageFromAddress = () => PAGES_BY_ID[window.location.hash.slice(1) as PageId] ?? PAGES[0];
 
+const LINKS = [
+  ['Play the finished game', 'https://xxxxxxxxxx8.github.io/cub3d/'],
+  ['Read the code', 'https://github.com/xxxxxxxxxx8/radians-and-pi-visualized-for-cub3D'],
+  ['More projects', 'https://github.com/xxxxxxxxxx8'],
+];
+
 const goTo = (id: PageId) => {
   window.location.hash = id;
 };
@@ -35,6 +41,11 @@ const App: React.FC = () => {
         <div className="max-w-6xl mx-auto p-5 md:p-12">
           <Page />
         </div>
+        <footer className="max-w-6xl mx-auto px-5 md:px-12 pb-12 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {LINKS.map(([text, href]) => (
+            <a key={href} href={href} className="text-emerald-400 underline underline-offset-4">{text}</a>
+          ))}
+        </footer>
       </main>
     </div>
   );
